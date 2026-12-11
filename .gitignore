@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+.ipynb_checkpoints/
+
+# Streamlit：config.toml 要進版控，secrets.toml 不要
+.streamlit/secrets.toml
