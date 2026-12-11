@@ -72,7 +72,8 @@ def current_status(ind: pd.DataFrame, future: pd.DataFrame) -> dict:
     if len(crossed):
         d = crossed.index[-1]
         kind = "黃金交叉" if crossed.iloc[-1] == 1 else "死亡交叉"
-        since = f"；最近一次{kind}在 {d:%Y-%m-%d}（{len(ind.loc[d:]) - 1} 個交易日前）"
+        ago = len(ind.loc[d:]) - 1
+        since = f"；最近一次{kind}在 {d:%Y-%m-%d}（{'今天' if ago == 0 else f'{ago} 個交易日前'}）"
     if last["tenkan"] > last["kijun"]:
         checks.append(Check("轉換線 × 基準線", 1, f"轉換線 {last['tenkan']:,.2f} > 基準線 {last['kijun']:,.2f}，短期動能偏多{since}"))
     elif last["tenkan"] < last["kijun"]:

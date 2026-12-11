@@ -75,12 +75,16 @@ st.subheader(f"{code} {name or ''}".strip())
 st.caption(f"資料來源 {source}｜資料日期 {ind.index[-1]:%Y-%m-%d}｜"
            f"{'還原股價' if adjusted else '原始股價'}｜參數 {P.tenkan}/{P.kijun}/{P.senkou_b}")
 
-m = st.columns(5)
-m[0].metric("收盤價", f"{last['Close']:,.2f}", f"{last['Close'] / prev['Close'] - 1:+.2%}", delta_color="inverse")
+def price(v: float) -> str:
+    """依價位決定小數位數，避免數字在窄欄位被截斷"""
+    return f"{v:,.0f}" if v >= 1000 else (f"{v:,.1f}" if v >= 100 else f"{v:,.2f}")
+
+
+m = st.columns(4)
+m[0].metric("收盤價", price(last["Close"]), f"{last['Close'] / prev['Close'] - 1:+.2%}", delta_color="inverse")
 m[1].metric("綜合判讀", status["verdict"])
-m[2].metric("轉換線", f"{last['tenkan']:,.2f}")
-m[3].metric("基準線", f"{last['kijun']:,.2f}")
-m[4].metric("今日雲帶", f"{last['cloud_bottom']:,.2f} – {last['cloud_top']:,.2f}")
+m[2].metric("雲頂", price(last["cloud_top"]))
+m[3].metric("雲底", price(last["cloud_bottom"]))
 
 cols = st.columns(4)
 for col, check in zip(cols, status["checks"]):
@@ -162,14 +166,15 @@ with tab_bt:
     if not trades:
         st.info("此期間內沒有符合進場條件的訊號。可以放寬進場條件，或拉長分析期間。")
     else:
-        k = st.columns(6)
-        k[0].metric("策略總報酬", f"{s_stats['總報酬']:+.2%}",
-                    f"{s_stats['總報酬'] - b_stats['總報酬']:+.2%} vs 買進持有", delta_color="inverse")
-        k[1].metric("年化報酬", f"{s_stats['年化報酬']:+.2%}")
-        k[2].metric("最大回撤", f"{s_stats['最大回撤']:.2%}")
-        k[3].metric("夏普值", f"{s_stats['夏普值']:.2f}")
-        k[4].metric("交易次數", s_stats["交易次數"])
-        k[5].metric("勝率", f"{s_stats['勝率']:.0%}")
+        k = st.columns(3)
+        k[0].metric("策略總報酬", f"{s_stats['總報酬']:+.1%}",
+                    f"{s_stats['總報酬'] - b_stats['總報酬']:+.1%} vs 買進持有", delta_color="inverse")
+        k[1].metric("年化報酬", f"{s_stats['年化報酬']:+.1%}")
+        k[2].metric("最大回撤", f"{s_stats['最大回撤']:.1%}")
+        k = st.columns(3)
+        k[0].metric("夏普值", f"{s_stats['夏普值']:.2f}")
+        k[1].metric("交易次數", s_stats["交易次數"])
+        k[2].metric("勝率", f"{s_stats['勝率']:.0%}")
 
         compare = pd.DataFrame({"策略": s_stats, "買進持有": b_stats}).reindex(
             ["總報酬", "年化報酬", "最大回撤", "夏普值", "交易次數", "勝率", "平均每筆報酬", "平均持有天數"])
@@ -177,13 +182,10 @@ with tab_bt:
                "交易次數": "{:.0f}", "勝率": "{:.0%}", "平均每筆報酬": "{:+.2%}", "平均持有天數": "{:.1f}"}
         compare_txt = compare.apply(lambda r: r.map(lambda v: "—" if pd.isna(v) else fmt[r.name].format(v)), axis=1)
 
-        left, right = st.columns([3, 2], gap="large")
-        with left:
-            st.markdown("**淨值走勢**")
-            st.plotly_chart(equity_figure(eq, bh), key="equity")
-        with right:
-            st.markdown("**績效比較**")
-            st.dataframe(compare_txt)
+        st.markdown("**績效比較**")
+        st.dataframe(compare_txt)
+        st.markdown("**淨值走勢**")
+        st.plotly_chart(equity_figure(eq, bh), key="equity")
 
         st.markdown("**進出場位置**")
         st.plotly_chart(ichimoku_figure(ind, fut, chik, view_start=view_start, trades=trades,

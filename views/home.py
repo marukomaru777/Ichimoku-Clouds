@@ -13,9 +13,9 @@ P = IchimokuParams()
 LINES = [
     {
         "key": "tenkan", "name": "轉換線 Tenkan-sen",
-        "formula": r"\mathrm{Tenkan}_t = \frac{\max(H_{t-8 \ldots t}) + \min(L_{t-8 \ldots t})}{2}",
+        "formula": r"\mathrm{Tenkan} = \tfrac{1}{2}\left(\max_{9} H + \min_{9} L\right)",
         "body": """
-過去 **9 個交易日**的均衡價，三條均衡價中反應最快的一條，代表**短期**的多空平衡位置。
+過去 **9 個交易日**的均衡價，三條均衡價中反應最快的一條，代表**短期**的多空平衡位置。式中 max₉ H、min₉ L 為近 9 個交易日的最高價與最低價。
 
 - 價格急漲急跌時，轉換線會最先轉向
 - 轉換線走平，代表最近 9 天的高低區間沒有擴大，短線進入整理
@@ -23,7 +23,7 @@ LINES = [
     },
     {
         "key": "kijun", "name": "基準線 Kijun-sen",
-        "formula": r"\mathrm{Kijun}_t = \frac{\max(H_{t-25 \ldots t}) + \min(L_{t-25 \ldots t})}{2}",
+        "formula": r"\mathrm{Kijun} = \tfrac{1}{2}\left(\max_{26} H + \min_{26} L\right)",
         "body": """
 過去 **26 個交易日**的均衡價，代表**中期**趨勢的基準。
 
@@ -34,7 +34,7 @@ LINES = [
     },
     {
         "key": "span_a", "name": "先行帶 A Senkou Span A",
-        "formula": r"\mathrm{SpanA}_{t+26} = \frac{\mathrm{Tenkan}_t + \mathrm{Kijun}_t}{2}",
+        "formula": r"\mathrm{Span\,A}_{t+26} = \tfrac{1}{2}\left(\mathrm{Tenkan}_t + \mathrm{Kijun}_t\right)",
         "body": """
 轉換線與基準線的平均，**畫在 26 個交易日之後**。它是雲的其中一條邊界，反應較快。
 
@@ -43,7 +43,7 @@ LINES = [
     },
     {
         "key": "span_b", "name": "先行帶 B Senkou Span B",
-        "formula": r"\mathrm{SpanB}_{t+26} = \frac{\max(H_{t-51 \ldots t}) + \min(L_{t-51 \ldots t})}{2}",
+        "formula": r"\mathrm{Span\,B}_{t+26} = \tfrac{1}{2}\left(\max_{52} H + \min_{52} L\right)",
         "body": """
 過去 **52 個交易日**的均衡價，同樣畫在 26 天之後。它是變動最慢的一條線，構成雲的另一條邊界。
 
@@ -108,7 +108,7 @@ st.caption(f"範例：{sample_label}。切換分頁會加粗對應的線。")
 
 for tab, line in zip(st.tabs([l["name"] for l in LINES]), LINES):
     with tab:
-        left, right = st.columns([2, 3], gap="large")
+        left, right = st.columns([1, 1], gap="large")
         with left:
             st.latex(line["formula"])
             st.markdown(line["body"])
